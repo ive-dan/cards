@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Friends holo cards</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00020f">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icon-headgirl.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=block">
+<style>
+:root{
+  --navy:#06112f;--blue:#2272ff;--white:#fff;--soft:#b9c6e6;
+  --font:'Jersey 10',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{color:var(--white);font:18px/1.25 var(--font);background:#00020f;-webkit-tap-highlight-color:transparent;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#00020f 0,#00020f 33%,#02081b 57%,#030a20 69%,#050f2b 80%,#05102d)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.screen{position:fixed;inset:0;animation:in .28s var(--ease)}
+@keyframes in{from{opacity:0}}
+
+/* Loading */
+#load{display:grid;place-content:center;justify-items:center;gap:24px;padding:24px;text-align:center}
+#load p{margin:0;font-size:28px;max-width:16em}
+#bar{width:min(282px,80vw);height:28px;border:4px solid var(--blue);border-radius:8px;overflow:hidden;background:var(--navy)}
+#fill{height:100%;transform:scaleX(0);transform-origin:left;transition:transform .2s;background:var(--white)}
+.go{min-height:64px;padding:0 32px;border:8px solid var(--blue);border-radius:24px;background:var(--navy);font-size:36px;line-height:1}
+.go:active{background:var(--blue)}
+
+/* Menu: sizes are "Select screen.png" and "Hover state.png" at 1x */
+#menu{overflow-y:auto;overscroll-behavior:contain}
+#list{list-style:none;margin:0 auto;width:282px;padding:calc(41px + var(--safe-t)) 0 calc(22px + var(--safe-b));display:grid;gap:22px}
+.pick{position:relative;display:block;width:282px;height:97px;text-align:left}
+.plate{position:absolute;inset:0;border-radius:24px;background:var(--navy);border:0 solid var(--blue)}
+.crop{position:absolute;inset:0;clip-path:inset(-80px -80px 33px)}
+.crop img{position:absolute;left:0;top:0;width:209px;height:209px;transform-origin:0 0;transform:translate(var(--ix),var(--iy)) scale(.2799);transition:transform .16s var(--ease)}
+.label{position:absolute;left:69px;top:50%;font-size:36px;line-height:36px;white-space:nowrap;transform:translateY(-50%);transition:transform .16s var(--ease)}
+.pick.on{z-index:1;outline:0}
+.pick.on .plate{inset:5px -8px;border-width:8px}
+.pick.on .crop{clip-path:inset(-80px -80px 29px)}
+.pick.on .crop img{image-rendering:pixelated;transform:translate(var(--hx),var(--hy))}
+.pick.on .label{transform:translate(var(--shift,43.5px),-50%)}
+.pick:active .plate{background:#0b2260}
+
+/* Card */
+#stage{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;padding:var(--safe-t) 0 calc(12px + var(--safe-b));overflow:hidden}
+#stage .bar{justify-self:stretch;height:60px;display:flex;align-items:center;padding:0 8px}
+.tool{min-width:44px;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;font-size:24px;line-height:1;border-radius:12px}
+.tool svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+#sound{position:fixed;z-index:5;top:calc(8px + var(--safe-t));right:8px;padding:0 10px}
+#hit{width:min(90vw,calc((100dvh - 150px - var(--safe-t) - var(--safe-b))*657/951),420px);aspect-ratio:657/951;touch-action:none;cursor:pointer;perspective:900px;user-select:none;-webkit-user-select:none}
+#flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;isolation:isolate}
+#back{transform:rotateY(180deg)}
+.face img{position:absolute;pointer-events:none;-webkit-touch-callout:none}
+.full{inset:0;width:100%;height:100%}
+.win{position:absolute;-webkit-mask:url(assets/window.png) 0/100% 100%;mask:url(assets/window.png) 0/100% 100%;overflow:hidden}
+.sky{inset:-4%;width:108%;height:108%}
+.stars{left:9%;top:2%;width:84%;height:87%}
+.title{top:76%;translate:-50%}
+.tagline{left:2.28%;width:6.85%}
+.number{left:36.4%;top:87.8%}
+/* Holo layers from the finished Head Girl card */
+.fx{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(assets/shape.png) 0/100% 100%;mask:url(assets/shape.png) 0/100% 100%}
+.shine{background:radial-gradient(circle at var(--mx) var(--my),#fff 0,#888 35%,#222 80%),repeating-linear-gradient(115deg,#ff5f8f 0,#ffd36e 6%,#7dffb0 12%,#5cd0ff 18%,#c08bff 24%,#ff5f8f 30%);background-size:100% 100%,250% 250%;background-position:center,var(--mx) var(--my);background-blend-mode:multiply;mix-blend-mode:color-dodge;opacity:calc(var(--o)*.65)}
+.bars{background:repeating-linear-gradient(115deg,#000 0 3%,#9aa 5%,#000 7% 10%);background-size:300% 300%;background-position:calc(100% - var(--mx)) calc(100% - var(--my));mix-blend-mode:color-dodge;opacity:calc(var(--o)*.35)}
+.glitter{background:url(assets/stars.png) var(--mx) var(--my)/55%;mix-blend-mode:color-dodge;opacity:var(--o)}
+.glare{background:radial-gradient(farthest-corner circle at var(--mx) var(--my),#fffc 0,#fff3 25%,#0007 100%);mix-blend-mode:overlay;opacity:var(--o)}
+/* Message, inside the card window */
+#msg{position:absolute;left:15.5%;top:8.5%;width:69%;height:69%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--blue) transparent}
+#msg.more{-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+#msg p{margin:0 0 .7em;font-size:clamp(18px,5.4cqw,22px);line-height:1.2;overflow-wrap:break-word}
+#back .title{top:80%;width:auto;height:4.6%}
+#hit{container-type:inline-size}
+#turn{min-height:44px;padding:0 20px;font-size:24px;line-height:1;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="screen" id="load" aria-label="Loading">
+    <p id="status" role="status">Loading cards</p>
+    <div id="bar" role="progressbar" aria-label="Loading cards" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
+    <button class="go" id="go" hidden>Start</button>
+  </section>
+
+  <section class="screen" id="menu" hidden>
+    <h1 class="sr">Choose a card</h1>
+    <ul id="list"></ul>
+  </section>
+
+  <section class="screen" id="stage" hidden aria-labelledby="who">
+    <h1 class="sr" id="who" tabindex="-1"></h1>
+    <div class="bar"><button class="tool" id="exit"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1h2v2H6v2H4v2h2v2h2v2H6V9H4V7H2V5h2V3h2z"/></svg>All cards</button></div>
+    <div id="hit">
+      <div id="flip">
+        <div class="face" id="front"></div>
+        <div class="face" id="back"></div>
+      </div>
+    </div>
+    <button id="turn"></button>
+  </section>
+</main>
+<button class="tool" id="sound" hidden aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path id="waves" d="M8 4h1v4H8zM10 2h1v8h-1z"/></svg></button>
+
+<script src="cards.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Sound. Swap the files in assets/audio, keep the names. ---------- */
+const AC = window.AudioContext || window.webkitAudioContext, ctx = AC && new AC(), clips = {};
+const master = ctx?.createGain(); master?.connect(ctx.destination);
+let soundOn = true;
+async function loadClip(name){
+  const r = await fetch(`assets/audio/${name}.mp3`);
+  if (!r.ok) throw Error(name);
+  clips[name] = await ctx.decodeAudioData(await r.arrayBuffer());
+}
+function play(name, volume = 1, loop = false){
+  if (!clips[name] || ctx.state !== 'running' && !loop) return;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = clips[name]; s.loop = loop; g.gain.value = volume;
+  s.connect(g).connect(master); s.start();
+}
+$('sound').onclick = () => {
+  soundOn = !soundOn;
+  if (master) master.gain.value = soundOn ? 1 : 0;
+  $('sound').setAttribute('aria-pressed', soundOn);
+  $('waves').style.display = soundOn ? '' : 'none';
+};
+document.addEventListener('visibilitychange', () => { if (started) document.hidden ? ctx?.suspend() : ctx?.resume(); });
+
+/* ---------- Loading ---------- */
+let started = false;
+const loadImage = src => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = () => no(Error(src)); i.src = src; keep.push(i); });
+const keep = [];
+async function load(){
+  $('go').hidden = true; $('bar').hidden = false; $('status').textContent = 'Loading cards';
+  const images = ['frame.webp', 'shape.png', 'window.png', 'stars.png', 'bg.png',
+    ...CARDS.flatMap(c => [`char-${c.id}.webp`, `icon-${c.id}.png`, `title-${c.id}.png`, `tagline-${c.id}.png`, `number-${c.id}.png`])];
+  // Cards still work without sound or the web font, so only images can stop the load.
+  const jobs = [...images.map(f => loadImage('assets/' + f)),
+    ...(ctx ? ['music', 'hover', 'select', 'flip'] : []).map(n => loadClip(n).catch(e => console.warn('No sound:', e.message))),
+    Promise.race([document.fonts.load("36px 'Jersey 10'"), new Promise(r => setTimeout(r, 6000))]).catch(() => {})];
+  let done = 0;
+  jobs.forEach(j => j.then(() => {
+    const p = ++done / jobs.length;
+    $('fill').style.transform = `scaleX(${p})`; $('bar').setAttribute('aria-valuenow', Math.round(p * 100));
+  }, () => {}));
+  try { await Promise.all(jobs); }
+  catch { $('status').textContent = 'Some cards didn’t load. Check your connection and try again.'; $('bar').hidden = true; $('go').textContent = 'Try again'; $('go').onclick = load; $('go').hidden = false; return; }
+  $('status').textContent = 'The cards are ready. Sound on!'; $('bar').hidden = true;
+  // Browsers only allow sound after a tap, so Start also turns the music on.
+  $('go').textContent = 'Start'; $('go').hidden = false; $('go').onclick = start; $('go').focus({preventScroll: true});
+}
+function start(){
+  started = true; ctx?.resume(); play('music', .5, true); play('select');
+  if (location.hash) askTilt(); // a direct link skips the menu tap
+  $('load').hidden = true; $('sound').hidden = false; route();
+}
+
+/* ---------- Menu ---------- */
+$('list').append(...CARDS.map(c => {
+  const li = document.createElement('li'), b = document.createElement('button'), s = b.style;
+  b.className = 'pick'; b.id = 'pick-' + c.id;
+  b.innerHTML = `<span class="plate"></span><span class="crop"><img src="assets/icon-${c.id}.png" alt=""></span><span class="label">${c.name}</span>`;
+  const [x, y] = c.icon, centre = x + c.face * 58.5 / 1080;
+  s.setProperty('--ix', x + 'px'); s.setProperty('--iy', y + 'px');
+  s.setProperty('--hx', centre + 4.2 - c.face * 209 / 1080 + 'px'); s.setProperty('--hy', y - 74.6 + 'px');
+  const on = v => () => { if (v && !b.classList.contains('on')) play('hover', .6); b.classList.toggle('on', v); };
+  b.onpointerenter = e => { if (e.pointerType === 'mouse') on(true)(); };
+  b.onpointerdown = on(true);
+  b.onpointerleave = b.onpointercancel = b.onblur = on(false);
+  b.onfocus = () => { if (b.matches(':focus-visible')) on(true)(); };
+  b.onclick = () => { play('select'); askTilt(); location.hash = c.id; };
+  li.append(b); return li;
+}));
+// Long names move less on hover, so they never touch the blue border.
+function fitLabels(){ for (const l of document.querySelectorAll('.label')) l.style.setProperty('--shift', Math.min(43.5, 274.5 - 69 - l.offsetWidth) + 'px'); }
+
+/* ---------- Card ---------- */
+const pct = (v, of) => v / of * 100 + '%';
+const frame = c => `<img class="full" src="assets/frame.webp" alt="">
+  <img class="tagline" src="assets/tagline-${c.id}.png" alt="" style="bottom:${pct(951 - (['architect', 'coolkid'].includes(c.id) ? 339 : 327), 951)}">
+  <img class="number" src="assets/number-${c.id}.png" alt="" style="width:${pct(natural('number', c), 657)}">`;
+const natural = (kind, c) => keep.find(i => i.src.endsWith(`${kind}-${c.id}.png`)).naturalWidth;
+let flipped = false, lastCard = null;
+
+function show(c){
+  lastCard = c; flipped = false; angle = 0; base = gyro = null;
+  const [l, t, w] = c.char;
+  $('who').textContent = c.name;
+  $('front').innerHTML = `<div class="win full">
+    <img class="sky" src="assets/bg.png" alt="" style="translate:calc(var(--px)*-1%) calc(var(--py)*-1%)">
+    <img class="stars" src="assets/stars.png" alt="" style="translate:calc(var(--px)*-5%) calc(var(--py)*-4%)">
+    <img src="assets/char-${c.id}.webp" alt="" style="left:${pct(l, 657)};top:${pct(t, 951)};width:${pct(w, 657)};translate:calc(var(--px)*3.5%) calc(var(--py)*2%)">
+    <img class="title" src="assets/title-${c.id}.png" alt="" style="left:49.6%;width:${pct(natural('title', c), 657)};translate:calc(-50% + var(--px)*7%) calc(var(--py)*12%)">
+  </div>${frame(c)}<div class="fx shine"></div><div class="fx bars"></div><div class="fx glitter"></div><div class="fx glare"></div>`;
+  $('back').innerHTML = `<div class="win full"><img class="sky" src="assets/bg.png" alt=""><img class="stars" src="assets/stars.png" alt=""></div>${frame(c)}
+    <div id="msg" tabindex="0" role="region" aria-label="Message"></div><img class="title" src="assets/title-${c.id}.png" alt="" style="left:49.6%">`;
+  $('msg').append(...c.message.map(t => Object.assign(document.createElement('p'), {textContent: t})));
+  $('msg').onscroll = fade;
+  face(); $('menu').hidden = true; $('stage').hidden = false; fade();
+  $('who').focus({preventScroll: true});
+}
+function fade(){ const m = $('msg'); m?.classList.toggle('more', m.scrollHeight - m.scrollTop - m.clientHeight > 4); }
+addEventListener('resize', fade);
+function face(){ $('turn').textContent = flipped ? 'Back to the card' : 'Read the message'; $('front').inert = flipped; $('back').inert = !flipped; $('hit').style.touchAction = flipped ? 'pan-y' : ''; }
+function flip(){ flipped = !flipped; held = false; base = null; play('flip'); face(); if (flipped) $('msg').scrollTop = 0; fade(); }
+$('turn').onclick = flip;
+$('exit').onclick = () => { play('select'); location.hash = ''; };
+
+function route(){
+  if (!started) return;
+  const c = CARDS.find(c => '#' + c.id === location.hash);
+  if (c) return show(c);
+  $('stage').hidden = true; $('menu').hidden = false; fitLabels();
+  if (lastCard) { $('pick-' + lastCard.id).focus({focusVisible: false}); lastCard = null; }
+}
+addEventListener('hashchange', route);
+
+/* ---------- Tilt: finger, mouse or phone motion ---------- */
+const clamp = v => Math.max(-1, Math.min(1, v)), hit = $('hit');
+let tx = 0, ty = 0, x = 0, y = 0, o = .5, angle = 0, held = false, last = -1e4, gyro = null, base = null, asked = false, down = null, before = 0;
+function point(e){
+  if (flipped) return;
+  const r = hit.getBoundingClientRect();
+  tx = clamp((e.clientX - r.left) / r.width * 2 - 1); ty = clamp((e.clientY - r.top) / r.height * 2 - 1); held = true; last = performance.now();
+}
+hit.onpointerdown = e => { down = [e.clientX, e.clientY]; if (!flipped) { hit.setPointerCapture(e.pointerId); point(e); } };
+hit.onpointermove = point;
+hit.onpointerup = hit.onpointercancel = hit.onpointerleave = () => { held = false; last = performance.now(); };
+// A drag tilts the card or scrolls the message. Only a tap flips it.
+hit.onclick = e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 10 && !String(getSelection())) flip(); down = null; };
+
+function tilt(e){ if (e.gamma == null) return; base ??= [e.gamma, e.beta]; gyro = [clamp((e.gamma - base[0]) / 22), clamp((e.beta - base[1]) / 22)]; }
+const DO = window.DeviceOrientationEvent;
+if (DO && !DO.requestPermission) addEventListener('deviceorientation', tilt);
+// iPhones ask for motion access, and only after a tap.
+function askTilt(){
+  if (asked || !DO?.requestPermission) return; asked = true;
+  DO.requestPermission().then(s => { if (s === 'granted') addEventListener('deviceorientation', tilt); }).catch(() => {});
+}
+(function tick(t){
+  requestAnimationFrame(tick);
+  const dt = Math.min(.05, (t - before) / 1000 || 0); before = t;
+  if ($('stage').hidden) return;
+  if (flipped) tx = ty = 0;
+  else if (!held && t - last > 900) { if (gyro) [tx, ty] = gyro; else if (!calm) { tx = Math.sin(t / 1300) * .55; ty = Math.cos(t / 1700) * .4; } else tx = ty = 0; }
+  const k = 1 - Math.exp(-dt * 5.7), goal = flipped ? 180 : 0;
+  x += (tx - x) * k; y += (ty - y) * k; o += ((held ? 1 : .6) - o) * k;
+  angle = calm || Math.abs(goal - angle) < .1 ? goal : angle + (goal - angle) * (1 - Math.exp(-dt * 9));
+  if (flipped && angle === 180) x = y = 0;
+  const s = $('flip').style;
+  for (const [n, v] of [['--px', x.toFixed(4)], ['--py', y.toFixed(4)], ['--mx', 50 + x * 50 + '%'], ['--my', 50 + y * 50 + '%'], ['--o', o.toFixed(3)]]) s.setProperty(n, v);
+  s.transform = angle === 180 ? 'rotateY(180deg)' : `rotateY(${angle + x * 16}deg) rotateX(${y * -16}deg)`;
+  $('front').style.visibility = angle < 90 ? '' : 'hidden'; $('back').style.visibility = angle < 90 ? 'hidden' : '';
+})(0);
+
+load();
+</script>
+</body>
+</html>
